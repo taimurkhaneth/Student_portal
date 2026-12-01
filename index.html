@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student ID Card - Taimur Sultan (SZABIST)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header / Control Toolbar -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-id-card-clip"></i></div>
+        <div class="brand-text">
+          <h1>Student ID Portal</h1>
+          <span class="badge">Vertical Edition</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="flip-btn" class="btn btn-secondary" title="Flip Card View">
+          <i class="fa-solid fa-rotate"></i> <span>Flip Card</span>
+        </button>
+        <button id="theme-btn" class="btn btn-secondary" title="Switch Theme Palette">
+          <i class="fa-solid fa-palette"></i> <span>Color Themes</span>
+        </button>
+        <button id="print-btn" class="btn btn-primary" title="Print / Save PDF">
+          <i class="fa-solid fa-print"></i> <span>Print Card</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Theme Selection Modal / Floating Bar -->
+      <div id="theme-picker" class="theme-picker hidden">
+        <div class="theme-picker-header">
+          <span>Card Theme Accent</span>
+          <button id="close-theme-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="theme-options">
+          <button class="theme-chip active" data-theme="ocean" style="--accent: #2563eb; --accent-gradient: linear-gradient(135deg, #1d4ed8, #06b6d4);">Ocean Blue</button>
+          <button class="theme-chip" data-theme="emerald" style="--accent: #059669; --accent-gradient: linear-gradient(135deg, #047857, #10b981);">Emerald</button>
+          <button class="theme-chip" data-theme="violet" style="--accent: #7c3aed; --accent-gradient: linear-gradient(135deg, #6d28d9, #ec4899);">Royal Purple</button>
+          <button class="theme-chip" data-theme="crimson" style="--accent: #e11d48; --accent-gradient: linear-gradient(135deg, #be123c, #f97316);">Crimson Gold</button>
+          <button class="theme-chip" data-theme="dark-slate" style="--accent: #0f172a; --accent-gradient: linear-gradient(135deg, #0f172a, #334155);">Cyber Slate</button>
+        </div>
+      </div>
+
+      <!-- Preview Section -->
+      <section class="card-display-zone">
+        <div class="lanyard-mount">
+          <div class="lanyard-clip"></div>
+          <div class="card-slot"></div>
+        </div>
+
+        <div class="card-flipper-container" id="cardContainer">
+          <!-- CARD FRONT -->
+          <div class="id-card id-card-front" id="idCardFront">
+            <div class="card-pattern-overlay"></div>
+            
+            <!-- Card Header -->
+            <div class="card-header">
+              <div class="inst-logo-badge">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </div>
+              <div class="inst-details">
+                <h2 class="inst-name" id="displayUniName">SZABIST ISLAMABAD</h2>
+                <span class="inst-subtitle">STUDENT IDENTITY CARD</span>
+              </div>
+              <div class="smart-chip-icon">
+                <i class="fa-solid fa-microchip"></i>
+              </div>
+            </div>
+
+            <!-- Student Photo Section -->
+            <div class="photo-wrapper">
+              <div class="photo-frame">
+                <img id="studentPhoto" src="student_photo.jpg" alt="Student Photo - Taimur Sultan" class="student-img">
+                <div class="photo-glow"></div>
+                <label for="photoUpload" class="upload-badge-btn" title="Change Photo">
+                  <i class="fa-solid fa-camera"></i>
+                </label>
+                <input type="file" id="photoUpload" accept="image/*" style="display: none;">
+              </div>
+              <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span class="status-text">ACTIVE STUDENT</span>
+              </div>
+            </div>
+
+            <!-- Student Primary Info -->
+            <div class="primary-info">
+              <h3 class="student-name" id="displayStudentName">Taimur Sultan</h3>
+              <p class="student-role" id="displayProgram">BS AI (Artificial Intelligence)</p>
+              <div class="reg-badge">
+                <span class="label">REG NO:</span>
+                <span class="val" id="displayStudentId">SZABIST-2412-AI</span>
+              </div>
+            </div>
+
+            <!-- Card Key-Value Data Grid -->
+            <div class="details-grid">
+              <div class="info-row">
+                <span class="info-label"><i class="fa-solid fa-user-shield"></i> Father's Name</span>
+                <span class="info-value" id="displayFatherName">Sultan Hussain Khan</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label"><i class="fa-solid fa-phone"></i> Contact Phone</span>
+                <span class="info-value" id="displayStudentPhone">03206666886</span>
+              </div>
+              <div class="info-row-duo">
+                <div>
+                  <span class="info-label"><i class="fa-solid fa-droplet"></i> Blood Group</span>
+                  <span class="info-value" id="displayBlood">B+</span>
+                </div>
+                <div>
+                  <span class="info-label"><i class="fa-solid fa-calendar-check"></i> Valid Thru</span>
+                  <span class="info-value" id="displayValidity">09/2028</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Barcode & Hologram -->
+            <div class="card-footer">
+              <div class="barcode-container">
+                <div class="barcode-lines"></div>
+                <span class="barcode-num">*SZABIST-2412-AI-TS*</span>
+              </div>
+              <div class="security-seal">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>VERIFIED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD BACK -->
+          <div class="id-card id-card-back" id="idCardBack">
+            <div class="card-pattern-overlay"></div>
+            
+            <div class="magnetic-strip"></div>
+
+            <div class="back-content">
+              <div class="terms-block">
+                <h4>TERMS & CONDITIONS</h4>
+                <ul>
+                  <li>This card is the property of SZABIST Islamabad Campus and is non-transferable.</li>
+                  <li>Must be carried at all times and produced upon request by campus authorities.</li>
+                  <li>In case of loss or theft, report immediately to the Registrar office.</li>
+                </ul>
+              </div>
+
+              <div class="qr-signature-section">
+                <div class="qr-box">
+                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=STUDENT:Taimur%20Sultan|ID:SZABIST-2412-AI|FATHER:Sultan%20Hussain%20Khan|PHONE:03206666886" alt="QR Code" id="displayQrCode">
+                  <span>SCAN FOR VERIFICATION</span>
+                </div>
+                <div class="signature-box">
+                  <div class="sig-line">
+                    <span class="sig-font">Taimur Sultan</span>
+                  </div>
+                  <span class="sig-title">Card Holder Signature</span>
+                  
+                  <div class="sig-line authority-sig">
+                    <span class="sig-font stamp-sig">SZABIST REGISTRAR</span>
+                  </div>
+                  <span class="sig-title">Issuing Authority</span>
+                </div>
+              </div>
+
+              <div class="emergency-contact-box">
+                <div class="em-title"><i class="fa-solid fa-triangle-exclamation"></i> Emergency Contact:</div>
+                <div class="em-details">
+                  <span>Student Mobile: <strong id="backStudentPhone">03206666886</strong></span>
+                  <span>Campus Helpline: <strong>(051) 486-3363</strong></span>
+                </div>
+              </div>
+
+              <div class="back-footer">
+                <p>If found, please return to: SZABIST Islamabad Campus, Street 9, Plot 67, H-8/4, Islamabad</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar Form Editor to easily modify any info in real-time -->
+      <aside class="editor-sidebar">
+        <div class="sidebar-header">
+          <h2><i class="fa-solid fa-sliders"></i> Card Details & Customizer</h2>
+          <p>Update fields to dynamically refresh the vertical card</p>
+        </div>
+
+        <form id="cardForm" class="edit-form" onsubmit="event.preventDefault();">
+          <div class="form-group">
+            <label for="inputUniName"><i class="fa-solid fa-building-columns"></i> University / Campus</label>
+            <input type="text" id="inputUniName" value="SZABIST ISLAMABAD" placeholder="University name">
+          </div>
+
+          <div class="form-group">
+            <label for="inputStudentName"><i class="fa-solid fa-user"></i> Student Name</label>
+            <input type="text" id="inputStudentName" value="Taimur Sultan" placeholder="Enter student name">
+          </div>
+
+          <div class="form-group">
+            <label for="inputFatherName"><i class="fa-solid fa-user-tie"></i> Father's Name</label>
+            <input type="text" id="inputFatherName" value="Sultan Hussain Khan" placeholder="Enter father's name">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inputStudentPhone"><i class="fa-solid fa-phone"></i> Phone Number</label>
+              <input type="text" id="inputStudentPhone" value="03206666886" placeholder="Contact number">
+            </div>
+            <div class="form-group">
+              <label for="inputStudentId"><i class="fa-solid fa-id-badge"></i> Reg / Roll No</label>
+              <input type="text" id="inputStudentId" value="SZABIST-2412-AI" placeholder="Registration ID">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputProgram"><i class="fa-solid fa-book"></i> Program / Dept</label>
+            <input type="text" id="inputProgram" value="BS AI (Artificial Intelligence)" placeholder="Department">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inputBlood"><i class="fa-solid fa-droplet"></i> Blood Group</label>
+              <select id="inputBlood">
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+" selected>B+</option>
+                <option value="B-">B-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inputValidity"><i class="fa-solid fa-calendar"></i> Valid Till</label>
+              <input type="text" id="inputValidity" value="09/2028" placeholder="MM/YYYY">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fa-solid fa-image"></i> Student Photo</label>
+            <div class="upload-trigger-box" onclick="document.getElementById('photoUpload').click();">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Click to Upload Custom Photo</span>
+            </div>
+          </div>
+
+          <div class="actions-group">
+            <button type="button" class="btn btn-secondary w-full" id="resetBtn">
+              <i class="fa-solid fa-arrow-rotate-left"></i> Reset Defaults
+            </button>
+          </div>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

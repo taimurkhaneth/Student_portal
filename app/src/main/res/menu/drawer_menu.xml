@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_id_card"
+            android:icon="@drawable/ic_badge"
+            android:title="@string/menu_id_card" />
+        <item
+            android:id="@+id/nav_courses"
+            android:icon="@drawable/ic_school"
+            android:title="@string/menu_courses" />
+        <item
+            android:id="@+id/nav_services"
+            android:icon="@drawable/ic_services"
+            android:title="@string/menu_services" />
+    </group>
+
+    <item android:title="Quick Actions">
+        <menu>
+            <item
+                android:id="@+id/nav_call"
+                android:icon="@drawable/ic_call"
+                android:title="@string/menu_call" />
+            <item
+                android:id="@+id/nav_share"
+                android:icon="@drawable/ic_share"
+                android:title="@string/menu_share" />
+            <item
+                android:id="@+id/nav_verify"
+                android:icon="@drawable/ic_verified"
+                android:title="@string/menu_verify" />
+        </menu>
+    </item>
+
+    <item android:title="Info">
+        <menu>
+            <item
+                android:id="@+id/nav_about"
+                android:icon="@drawable/ic_info"
+                android:title="@string/menu_about" />
+        </menu>
+    </item>
+
+</menu>

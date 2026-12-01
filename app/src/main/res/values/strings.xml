@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">SZABIST Student Card</string>
+    <string name="uni_name">SZABIST ISLAMABAD</string>
+    <string name="card_title">STUDENT IDENTITY CARD</string>
+    <string name="student_name">Taimur Sultan</string>
+    <string name="dep_name">BS AI (Artificial Intelligence)</string>
+    <string name="reg_no_label">REG NO: </string>
+    <string name="reg_no_val">SZABIST-2412-AI</string>
+    <string name="father_name_label">Father\'s Name:</string>
+    <string name="father_name_val">Sultan Hussain Khan</string>
+    <string name="phone_label">Phone No:</string>
+    <string name="phone_val">03206666886</string>
+    <string name="blood_group_label">Blood Group:</string>
+    <string name="blood_group_val">B+</string>
+    <string name="validity_label">Valid Thru:</string>
+    <string name="validity_val">09/2028</string>
+    <string name="active_status">ACTIVE STUDENT</string>
+
+    <!-- Navigation & Tabs -->
+    <string name="nav_open_drawer">Open navigation drawer</string>
+    <string name="nav_close_drawer">Close navigation drawer</string>
+    <string name="tab_id_card">ID Card</string>
+    <string name="tab_courses">Courses</string>
+    <string name="tab_services">Services</string>
+
+    <!-- Menu Items -->
+    <string name="menu_id_card">Digital ID Card</string>
+    <string name="menu_courses">Academic Courses</string>
+    <string name="menu_services">Campus Services</string>
+    <string name="menu_call">Call Student</string>
+    <string name="menu_share">Share Digital ID</string>
+    <string name="menu_verify">Verify Card Status</string>
+    <string name="menu_refresh">Refresh Card</string>
+    <string name="menu_about">About SZABIST Card</string>
+</resources>
