@@ -1,5 +1,6 @@
 package com.szabist.studentcard;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
@@ -17,14 +18,21 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 /**
- * RecyclerView adapter for displaying enrolled BS AI courses and handling item/menu actions.
+ * RecyclerView adapter for displaying SQLite-backed BS AI courses with Context and Popup menus.
  */
 public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseViewHolder> {
 
-    private final List<Course> courses;
+    public interface CourseActionListener {
+        void onToggleCourseStatus(Course course, int position);
+        void onDeleteCourse(Course course, int position);
+    }
 
-    public CourseAdapter(List<Course> courses) {
+    private final List<Course> courses;
+    private final CourseActionListener actionListener;
+
+    public CourseAdapter(List<Course> courses, CourseActionListener actionListener) {
         this.courses = courses;
+        this.actionListener = actionListener;
     }
 
     @NonNull
@@ -39,13 +47,45 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
     public void onBindViewHolder(@NonNull CourseViewHolder holder, int position) {
         Course course = courses.get(position);
         holder.tvCourseCode.setText(course.getCode());
-        holder.tvCreditHours.setText(course.getCreditHours() + " Cr Hrs");
+        holder.tvCreditHours.setText(course.getCreditHours() + " Cr Hrs • " + course.getStatus());
         holder.tvCourseTitle.setText(course.getTitle());
         holder.tvCourseInstructor.setText("Instructor: " + course.getInstructor());
         holder.tvCourseSchedule.setText(course.getSchedule());
 
         holder.itemView.setOnClickListener(v -> showCourseDetailsDialog(v.getContext(), course));
 
+        // Context Menu (long-press on course item)
+        holder.itemView.setOnCreateContextMenuListener((menu, v, menuInfo) -> {
+            if (v.getContext() instanceof Activity) {
+                ((Activity) v.getContext()).getMenuInflater().inflate(R.menu.course_context_menu, menu);
+                menu.setHeaderTitle(course.getCode() + " • " + course.getTitle());
+
+                MenuItem toggleItem = menu.findItem(R.id.ctx_toggle_status);
+                MenuItem detailsItem = menu.findItem(R.id.ctx_view_details);
+                MenuItem deleteItem = menu.findItem(R.id.ctx_delete_course);
+
+                toggleItem.setOnMenuItemClickListener(item -> {
+                    int pos = holder.getAdapterPosition();
+                    if (pos != RecyclerView.NO_POSITION) {
+                        actionListener.onToggleCourseStatus(courses.get(pos), pos);
+                    }
+                    return true;
+                });
+                detailsItem.setOnMenuItemClickListener(item -> {
+                    showCourseDetailsDialog(v.getContext(), course);
+                    return true;
+                });
+                deleteItem.setOnMenuItemClickListener(item -> {
+                    int pos = holder.getAdapterPosition();
+                    if (pos != RecyclerView.NO_POSITION) {
+                        actionListener.onDeleteCourse(courses.get(pos), pos);
+                    }
+                    return true;
+                });
+            }
+        });
+
+        // Popup Menu (more button)
         holder.btnCourseMore.setOnClickListener(v -> {
             PopupMenu popupMenu = new PopupMenu(v.getContext(), holder.btnCourseMore);
             popupMenu.inflate(R.menu.course_item_menu);
@@ -68,7 +108,8 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
             String shareText = course.getCode() + " - " + course.getTitle() + "\n"
                     + "Instructor: " + course.getInstructor() + "\n"
                     + "Schedule: " + course.getSchedule() + "\n"
-                    + "Credit Hours: " + course.getCreditHours();
+                    + "Credit Hours: " + course.getCreditHours() + "\n"
+                    + "Status: " + course.getStatus();
             Intent sendIntent = new Intent(Intent.ACTION_SEND);
             sendIntent.setType("text/plain");
             sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
@@ -84,7 +125,7 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.CourseView
                 .setMessage("Instructor: " + course.getInstructor()
                         + "\nCredit Hours: " + course.getCreditHours()
                         + "\nSchedule: " + course.getSchedule()
-                        + "\nStatus: Enrolled (Fall Semester)")
+                        + "\nStatus: " + course.getStatus())
                 .setPositiveButton("OK", null)
                 .show();
     }

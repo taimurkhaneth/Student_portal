@@ -11,11 +11,10 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
- * Displays campus facilities and student card access privileges using ServiceAdapter.
+ * Displays campus facilities and student card access privileges from SQLite using ServiceAdapter.
  */
 public class ServicesFragment extends Fragment {
 
@@ -30,27 +29,11 @@ public class ServicesFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        StudentDbHelper dbHelper = new StudentDbHelper(requireContext());
+        List<CampusService> services = dbHelper.getAllServices();
+
         RecyclerView recyclerView = view.findViewById(R.id.recyclerServices);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-
-        List<CampusService> services = Arrays.asList(
-                new CampusService("Central Library Access",
-                        "Borrow up to 5 textbooks and access IEEE & ACM digital journals.",
-                        "ACTIVE", "Block A • Ground Floor"),
-                new CampusService("AI & Robotics Lab",
-                        "24/7 smart-card entry to GPU workstations and robotics kits.",
-                        "ACTIVE", "Block B • 2nd Floor"),
-                new CampusService("Campus Shuttle Pass",
-                        "Valid for Islamabad & Rawalpindi morning and evening routes.",
-                        "VALID", "Main Gate • Route 04"),
-                new CampusService("Examination & ZABDESK Portal",
-                        "Admit card verification for midterms and final examinations.",
-                        "VERIFIED", "Online & Exam Cell"),
-                new CampusService("Student Cafeteria & Print",
-                        "Cashless student ID tap-to-pay for meals and printing.",
-                        "ACTIVE", "Student Center")
-        );
-
         recyclerView.setAdapter(new ServiceAdapter(services));
     }
 }

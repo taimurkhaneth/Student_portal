@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/ctx_toggle_status"
+        android:title="Toggle Enrolled / Completed" />
+    <item
+        android:id="@+id/ctx_view_details"
+        android:title="View Course Details" />
+    <item
+        android:id="@+id/ctx_delete_course"
+        android:title="Drop Course" />
+</menu>
