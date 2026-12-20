@@ -30,6 +30,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        PreferencesManager prefs = new PreferencesManager(this);
+        PreferencesManager.applyTheme(prefs.getThemeMode());
+        prefs.ensureDefaultSession();
+        NotificationHelper.ensureChannels(this);
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -74,6 +79,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 case 2:
                     tab.setText(R.string.tab_services);
                     break;
+                case 3:
+                    tab.setText("Modules");
+                    break;
                 case 0:
                 default:
                     tab.setText(R.string.tab_id_card);
@@ -90,6 +98,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                     navigationView.setCheckedItem(R.id.nav_courses);
                 } else if (position == 2) {
                     navigationView.setCheckedItem(R.id.nav_services);
+                } else if (position == 3) {
+                    navigationView.setCheckedItem(R.id.nav_modules);
                 }
             }
         });
@@ -145,6 +155,20 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             viewPager.setCurrentItem(1, true);
         } else if (id == R.id.nav_services) {
             viewPager.setCurrentItem(2, true);
+        } else if (id == R.id.nav_modules) {
+            viewPager.setCurrentItem(3, true);
+        } else if (id == R.id.nav_offline_sync) {
+            startActivity(new Intent(this, OfflineSyncActivity.class));
+        } else if (id == R.id.nav_rest_api) {
+            startActivity(new Intent(this, RestApiActivity.class));
+        } else if (id == R.id.nav_webview) {
+            startActivity(new Intent(this, WebViewActivity.class));
+        } else if (id == R.id.nav_maps) {
+            startActivity(new Intent(this, MapActivity.class));
+        } else if (id == R.id.nav_notifications) {
+            startActivity(new Intent(this, NotificationsActivity.class));
+        } else if (id == R.id.nav_ocr) {
+            startActivity(new Intent(this, OcrActivity.class));
         } else if (id == R.id.nav_call) {
             dialStudent();
         } else if (id == R.id.nav_share) {

@@ -10,7 +10,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter;
  */
 public class MainPagerAdapter extends FragmentStateAdapter {
 
-    public static final int TAB_COUNT = 3;
+    public static final int TAB_COUNT = 4;
 
     public MainPagerAdapter(@NonNull FragmentActivity fragmentActivity) {
         super(fragmentActivity);
@@ -24,6 +24,8 @@ public class MainPagerAdapter extends FragmentStateAdapter {
                 return new CoursesFragment();
             case 2:
                 return new ServicesFragment();
+            case 3:
+                return new ModulesFragment();
             case 0:
             default:
                 return new IdCardFragment();

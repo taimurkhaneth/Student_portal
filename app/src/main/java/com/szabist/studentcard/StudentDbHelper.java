@@ -6,16 +6,19 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * SQLite data source managing enrolled courses and campus services for the student card app.
+ * SQLite data source managing enrolled courses, campus services, and offline-syncable student notes.
  */
 public class StudentDbHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "szabist_student.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public static final String TABLE_COURSES = "courses";
     private static final String COL_ID = "id";
@@ -31,6 +34,13 @@ public class StudentDbHelper extends SQLiteOpenHelper {
     private static final String COL_SVC_DESC = "description";
     private static final String COL_SVC_STATUS = "status";
     private static final String COL_SVC_LOCATION = "location";
+
+    public static final String TABLE_NOTES = "student_notes";
+    private static final String COL_NOTE_REMOTE_ID = "remote_id";
+    private static final String COL_NOTE_TITLE = "title";
+    private static final String COL_NOTE_CONTENT = "content";
+    private static final String COL_NOTE_SYNC_STATUS = "sync_status";
+    private static final String COL_NOTE_UPDATED_AT = "updated_at";
 
     public StudentDbHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -54,14 +64,26 @@ public class StudentDbHelper extends SQLiteOpenHelper {
                 + COL_SVC_STATUS + " TEXT NOT NULL, "
                 + COL_SVC_LOCATION + " TEXT NOT NULL)");
 
+        createNotesTable(db);
         seedInitialData(db);
+    }
+
+    private void createNotesTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_NOTES + " ("
+                + COL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_NOTE_REMOTE_ID + " INTEGER DEFAULT 0, "
+                + COL_NOTE_TITLE + " TEXT NOT NULL, "
+                + COL_NOTE_CONTENT + " TEXT NOT NULL, "
+                + COL_NOTE_SYNC_STATUS + " TEXT NOT NULL, "
+                + COL_NOTE_UPDATED_AT + " TEXT NOT NULL)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_COURSES);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_SERVICES);
-        onCreate(db);
+        if (oldVersion < 2) {
+            createNotesTable(db);
+            seedInitialNotes(db);
+        }
     }
 
     private void seedInitialData(SQLiteDatabase db) {
@@ -76,6 +98,24 @@ public class StudentDbHelper extends SQLiteOpenHelper {
         insertService(db, "Campus Shuttle Pass", "Valid for Islamabad & Rawalpindi morning and evening routes.", "VALID", "Main Gate • Route 04");
         insertService(db, "Examination & ZABDESK Portal", "Admit card verification for midterms and final examinations.", "VERIFIED", "Online & Exam Cell");
         insertService(db, "Student Cafeteria & Print", "Cashless student ID tap-to-pay for meals and printing.", "ACTIVE", "Student Center");
+
+        seedInitialNotes(db);
+    }
+
+    private void seedInitialNotes(SQLiteDatabase db) {
+        String now = currentTimestamp();
+        insertNoteRow(db, 1, "AI-301 Lab Submission", "Prepare dataset preprocessing script before Friday.", StudentNote.STATUS_SYNCED, now);
+        insertNoteRow(db, 2, "Library Book Return", "Return Pattern Recognition textbook to Block A desk.", StudentNote.STATUS_SYNCED, now);
+    }
+
+    private void insertNoteRow(SQLiteDatabase db, long remoteId, String title, String content, String syncStatus, String updatedAt) {
+        ContentValues values = new ContentValues();
+        values.put(COL_NOTE_REMOTE_ID, remoteId);
+        values.put(COL_NOTE_TITLE, title);
+        values.put(COL_NOTE_CONTENT, content);
+        values.put(COL_NOTE_SYNC_STATUS, syncStatus);
+        values.put(COL_NOTE_UPDATED_AT, updatedAt);
+        db.insert(TABLE_NOTES, null, values);
     }
 
     private void insertCourse(SQLiteDatabase db, String code, String title, String instructor,
@@ -144,5 +184,112 @@ public class StudentDbHelper extends SQLiteOpenHelper {
             }
         }
         return list;
+    }
+
+    private String currentTimestamp() {
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date());
+    }
+
+    public long insertNote(String title, String content, String syncStatus) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_NOTE_REMOTE_ID, 0);
+        values.put(COL_NOTE_TITLE, title);
+        values.put(COL_NOTE_CONTENT, content);
+        values.put(COL_NOTE_SYNC_STATUS, syncStatus);
+        values.put(COL_NOTE_UPDATED_AT, currentTimestamp());
+        return db.insert(TABLE_NOTES, null, values);
+    }
+
+    public List<StudentNote> getAllVisibleNotes() {
+        List<StudentNote> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        String selection = COL_NOTE_SYNC_STATUS + " != ?";
+        String[] args = new String[]{StudentNote.STATUS_PENDING_DELETE};
+        try (Cursor cursor = db.query(TABLE_NOTES, null, selection, args, null, null, COL_ID + " DESC")) {
+            while (cursor.moveToNext()) {
+                list.add(readNoteCursor(cursor));
+            }
+        }
+        return list;
+    }
+
+    public List<StudentNote> getPendingSyncNotes() {
+        List<StudentNote> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        String selection = COL_NOTE_SYNC_STATUS + " != ?";
+        String[] args = new String[]{StudentNote.STATUS_SYNCED};
+        try (Cursor cursor = db.query(TABLE_NOTES, null, selection, args, null, null, COL_ID + " ASC")) {
+            while (cursor.moveToNext()) {
+                list.add(readNoteCursor(cursor));
+            }
+        }
+        return list;
+    }
+
+    public void updateNote(long id, String title, String content, String syncStatus) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_NOTE_TITLE, title);
+        values.put(COL_NOTE_CONTENT, content);
+        values.put(COL_NOTE_SYNC_STATUS, syncStatus);
+        values.put(COL_NOTE_UPDATED_AT, currentTimestamp());
+        db.update(TABLE_NOTES, values, COL_ID + " = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void markNoteSynced(long id, long remoteId) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_NOTE_REMOTE_ID, remoteId);
+        values.put(COL_NOTE_SYNC_STATUS, StudentNote.STATUS_SYNCED);
+        values.put(COL_NOTE_UPDATED_AT, currentTimestamp());
+        db.update(TABLE_NOTES, values, COL_ID + " = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void markNotePendingDelete(long id) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_NOTE_SYNC_STATUS, StudentNote.STATUS_PENDING_DELETE);
+        values.put(COL_NOTE_UPDATED_AT, currentTimestamp());
+        db.update(TABLE_NOTES, values, COL_ID + " = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void deleteNotePermanently(long id) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete(TABLE_NOTES, COL_ID + " = ?", new String[]{String.valueOf(id)});
+    }
+
+    /**
+     * Inserts or updates a cloud-fetched record without creating duplicates (matched by remote_id).
+     */
+    public void upsertCloudNote(long remoteId, String title, String content) {
+        SQLiteDatabase db = getWritableDatabase();
+        try (Cursor c = db.query(TABLE_NOTES, new String[]{COL_ID, COL_NOTE_SYNC_STATUS},
+                COL_NOTE_REMOTE_ID + " = ?", new String[]{String.valueOf(remoteId)}, null, null, null)) {
+            if (c.moveToFirst()) {
+                String currentStatus = c.getString(c.getColumnIndexOrThrow(COL_NOTE_SYNC_STATUS));
+                if (StudentNote.STATUS_SYNCED.equals(currentStatus)) {
+                    long localId = c.getLong(c.getColumnIndexOrThrow(COL_ID));
+                    ContentValues values = new ContentValues();
+                    values.put(COL_NOTE_TITLE, title);
+                    values.put(COL_NOTE_CONTENT, content);
+                    values.put(COL_NOTE_UPDATED_AT, currentTimestamp());
+                    db.update(TABLE_NOTES, values, COL_ID + " = ?", new String[]{String.valueOf(localId)});
+                }
+                return;
+            }
+        }
+        insertNoteRow(db, remoteId, title, content, StudentNote.STATUS_SYNCED, currentTimestamp());
+    }
+
+    private StudentNote readNoteCursor(Cursor cursor) {
+        return new StudentNote(
+                cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID)),
+                cursor.getLong(cursor.getColumnIndexOrThrow(COL_NOTE_REMOTE_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COL_NOTE_TITLE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COL_NOTE_CONTENT)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COL_NOTE_SYNC_STATUS)),
+                cursor.getString(cursor.getColumnIndexOrThrow(COL_NOTE_UPDATED_AT))
+        );
     }
 }

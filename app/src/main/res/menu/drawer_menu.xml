@@ -14,7 +14,40 @@
             android:id="@+id/nav_services"
             android:icon="@drawable/ic_services"
             android:title="@string/menu_services" />
+        <item
+            android:id="@+id/nav_modules"
+            android:icon="@drawable/ic_services"
+            android:title="Assignment 4 Modules" />
     </group>
+
+    <item android:title="Assignment 4 Features">
+        <menu>
+            <item
+                android:id="@+id/nav_offline_sync"
+                android:icon="@drawable/ic_verified"
+                android:title="Offline Storage &amp; Sync" />
+            <item
+                android:id="@+id/nav_rest_api"
+                android:icon="@drawable/ic_share"
+                android:title="REST API Services" />
+            <item
+                android:id="@+id/nav_webview"
+                android:icon="@drawable/ic_info"
+                android:title="WebView Mini Browser" />
+            <item
+                android:id="@+id/nav_maps"
+                android:icon="@drawable/ic_info"
+                android:title="Campus Map (Optional)" />
+            <item
+                android:id="@+id/nav_notifications"
+                android:icon="@drawable/ic_verified"
+                android:title="Notifications (Optional)" />
+            <item
+                android:id="@+id/nav_ocr"
+                android:icon="@drawable/ic_badge"
+                android:title="AI / OCR Scanner (Optional)" />
+        </menu>
+    </item>
 
     <item android:title="Quick Actions">
         <menu>

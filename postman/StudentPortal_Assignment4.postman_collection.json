@@ -1,0 +1,216 @@
+{
+  "info": {
+    "name": "SZABIST Student Portal - Assignment 4 REST API",
+    "_postman_id": "a4f8b9c2-2412-4001-9001-szabist00001",
+    "description": "Postman collection for testing GET, POST, PUT, PATCH, and DELETE endpoints used by the SZABIST Student Card Android app.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Read Notices (GET)",
+      "item": [
+        {
+          "name": "GET All Student Notices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is a JSON array with items', function () {",
+                  "    var data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(data[0]).to.have.property('id');",
+                  "    pm.expect(data[0]).to.have.property('title');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts?_limit=8",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts"],
+              "query": [{ "key": "_limit", "value": "8" }]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK Sample",
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"userId\": 1,\n    \"id\": 1,\n    \"title\": \"sunt aut facere repellat provident\",\n    \"body\": \"quia et suscipit...\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Create Notice (POST)",
+      "item": [
+        {
+          "name": "POST Create Student Notice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Created notice contains title and id', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json.title).to.eql('SZABIST AI Lab Notice');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"SZABIST AI Lab Notice\",\n  \"body\": \"Machine Learning lab session moved to Room 204.\",\n  \"userId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created Sample",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"title\": \"SZABIST AI Lab Notice\",\n  \"body\": \"Machine Learning lab session moved to Room 204.\",\n  \"userId\": 1,\n  \"id\": 101\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Update Notice (PUT & PATCH)",
+      "item": [
+        {
+          "name": "PUT Replace Notice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Updated title matches request', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.title).to.eql('Updated Midterm Schedule');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{postId}},\n  \"title\": \"Updated Midterm Schedule\",\n  \"body\": \"Updated schedule published on ZABDESK.\",\n  \"userId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "{{postId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Notice Title Only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Patched title is returned', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.title).to.eql('[Urgent] Fee Deadline Extended');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"[Urgent] Fee Deadline Extended\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "{{postId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Delete Notice (DELETE)",
+      "item": [
+        {
+          "name": "DELETE Notice by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "{{postId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
